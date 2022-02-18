@@ -1,0 +1,160 @@
+Welcome to the com.castsoftware.cassandra.labs.blackboxing wiki!
+
+>Warning: The Extension described in this document is delivered as-is. This Extension is made available by CAST User Community and governed by Open Source License. Please consider all necessary steps to validate and to test the Extension in your environment before using it in production.        
+The extension is published under GNU LGPL v3 open source license
+
+# Table of content
+- [Introduction](#introduction)
+- [In what situation should you install this extension?](#situation)
+- [CAST AIP versions compatibility](#AIPcompatibility)
+- [Supported DBMS servers](#SupportedDBMS)
+- [Configuration instructions](#Configuration)
+- [Operation instructions](#Operation)
+   - [Source preparation and analysis configuration instructions](#preparation)
+   - [Analysis processing](#Analysis)
+   - [Checks to be performed upon analysis](#Checks)
+- [What results can you expect?](#expect)
+   - [List of quality rules](#rules)
+- [Known issues](#KnownIssues)
+- [Limitations and potential enhancements](#Limitations)
+- [Release Notes](#RNs)
+
+<a name="introduction"></a>
+# Introduction 
+This extension provides a set of blackbox files defining additional `target methods` for NoSQL injection as well as SendCredential methods.
+
+<a name="situation"></a>
+# In what situation should you install this extension?    
+* When your JEE or .Net application interacts with Apache Cassendra, and you want to enable User input check Data flow analyzer with accurate results regarding NoSQL database.    
+
+How can one notice such a configuration is required ?     
+* When the architecture review revealed that the application interacts with Apache Cassandra with a supported client.    
+* When some of these client methods are listed in the SecurityAnalyzer.log after the message :    
+**`2019-06-12 23:05:34,945 INFO  SecurityAnalyzer.BlackboxDynamic BlackboxInputsAndTargets Method without neither implementation nor definition:`**      
+...    
+[javax.jms-api-2.0.1]javax.jms.Message.getJMSTimestamp()    
+[javax.jms-api-2.0.1]javax.jms.QueueBrowser.getEnumeration()     
+
+
+This means these methods are called but they are not defined.      
+
+**List of supported libraries and classes** (partial support) for the last release :    
+
+| Library name             | class package name                        | promoted in AIP since V. |
+| -------------------------|:----------------------------------------- |:------------------------ |
+| DataStax Java Driver for Apache Cassandra | Session                  | not yet                  |
+| DataStax Java Driver for Apache Cassandra | BoundStatement           | not yet                  |
+| DataStax Java Driver for Apache Cassandra | SessionBuilder and subclasses | not yet                  |
+| CassandraCSharpDriver for .Net            | CqlCommand               | not yet                  |
+| CassandraCSharpDriver for .Net            | Session                  | not yet                  |
+
+**Upside** (not yet implemented)
+
+| Library name             | class package name                        | status                  |
+| -------------------------|:----------------------------------------- |:----------------------- |
+| Spring Data for Apache Cassandra| CassandraTemplate + CassandraOperations        | Not yet defined |         
+| Other java clients | TBD        | Not yet defined |       
+| Other .Net clients | TBD        | Not yet defined |    
+
+and more to come as soon as reported by observation in the field and systematic researches
+
+
+<a name="AIPcompatibility"></a>
+# CAST AIP versions compatibility
+
+This extension is compatible with **all AIP versions from 8.3.15** and above, and will be also in future versions.
+
+<a name="SupportedDBMS"></a>
+# Supported DBMS servers
+
+This extension is compatible with the following DBMS servers (hosting the Analysis Service):
+
+| CAST AIP release       | CSS3 and CSS4 | Oracle | Microsoft |
+| -----------------------|:----:|:------:|:--------: |
+| All supported releases |   ![Supported](https://github.com/CAST-Extend/resourceALT/blob/master/check.png)  |    ![Supported](https://github.com/CAST-Extend/resourceALT/blob/master/check.png)   |    ![Supported](https://github.com/CAST-Extend/resourceALT/blob/master/check.png)    | 
+
+
+<a name="Configuration"></a>
+# Configuration instructions
+
+Once registered, this extension is integrated to the normal process of CAST analysis.
+
+<a name="Operation"></a>
+# Operation instructions
+
+<a name="preparation"></a>
+## Source preparation and analysis configuration instructions
+Follow the process described in [Dataflow SME kit](https://extend.castsoftware.com/V2/packages/com.castsoftware.labs.dataflow.sme.kit)
+
+<a name="Analysis"></a>
+## Analysis processing
+
+Analysis will be conducted as follow:       
+Follow the process described in [Dataflow SME kit](https://extend.castsoftware.com/V2/packages/com.castsoftware.labs.dataflow.sme.kit)
+
+<a name="Checks"></a>
+## Checks to be performed upon analysis
+
+As for any analysis, the following checks must be performed in order to ensure correct results:       
+* Check the logs described below:     
+**SecurityAnalyzer.log**     
+1) Check that the custom blackbox named **`JEE.JMS_2.1.0`** (version will vary) has been loaded correctly as follow:              
+
+TO BE REPLACED with cassandra log  
+
+2019-06-13 00:44:13,500 INFO  CastIL.Application AddBlackbox Adding blackbox C:\ProgramData\CAST\CAST\Extensions\com.castsoftware.uc.jms.blackboxes\configuration\blackboxes\JEE.JMS.blackbox.xml     
+2019-06-13 00:44:13,505 INFO  CastIL.Blackboxes.BlackBoxHelper **Validate Validating JEE.JMS_2.1.0**     
+2019-06-13 00:44:13,674 WARN  CastIL.Blackboxes.BlackboxTranslator InstallMethod A method overrides that existing method: [cast#lib]Network.read()     
+[cast#lib]Network.read()     
+[cast#lib]Network.read()     
+[cast#lib]Network.read()     
+...    
+
+
+2) Check that the method `Receive()` is listed in the source methods     :    
+2019-06-13 00:44:14,113 INFO  SecurityAnalyzer.TaintedInputAnalyzer .ctor Start search of flaw sources    
+2019-06-13 00:44:14,113 INFO  SecurityAnalyzer.Utils FindInputs Start search of flaw sources    
+2019-06-13 00:44:14,115 INFO  CastIL.EntryPointFinder FindInputs Starting search of inputs for [cast#lib]Network.read()    
+2019-06-13 00:44:14,357 INFO  CastIL.EntryPointFinder FindInputs Inputs:     
+ [cast#lib]Network.read() (373)    
+... (approx. 350 predefined methods listed)    
+ [System.Web]System.Web.UI.ITextControl.get_Text() (0)                    -- end of input predefined methods     
+
+ **[JEE.JMS_2.2.0]com.ibm.mq.jms.MQMessageConsumer.receive() (1)**            -- custom definition for receive() is taken into account. The number (1) indicate the number of calls to this methods in application source code.    
+...    
+
+<a name="expect"></a>
+# What results can you expect?
+
+Dataflow analysis will be enabled correctly for JEE and .Net applications using Datastax clients to interact with Apache Cassandra.   
+As a consequence, you may get flaws found in the SecurityAnalyzer log, and violations displayed in the Dashboard, as follow:     
+
+TOBE :  add a screen-shot of Dashboard   
+
+
+<a name="rules"></a>
+## List of quality rules
+
+none defined, but the set of NoSQL injection rules will be further **enabled** thanks to this extension.   
+
+
+<a name="KnownIssues"></a>
+# Known issues
+
+- none
+
+<a name="Limitations"></a>
+# Limitations and potential enhancements
+
+- define more methods, from current drivers as well as other client APIs   
+
+<a name="RNs"></a>
+## Release Notes
+
+## Version 1.0.0 Release Notes
+* Initial publication
+* Define ddd as input method 
+   
+
+
+

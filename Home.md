@@ -25,7 +25,7 @@ This extension provides a set of blackbox files defining additional `target meth
 
 <a name="situation"></a>
 # In what situation should you install this extension?    
-* When your JEE or .Net application interacts with Apache Cassendra, and you want to enable User input check Data flow analyzer with accurate results regarding NoSQL injection QRs.    
+* When your JEE or .Net application interacts with Apache Cassandra, and you want to enable User input check Data flow analyzer with accurate results regarding NoSQL injection QRs.    
 
 How can one notice such a configuration is required ?     
 * When the architecture review revealed that the application interacts with Apache Cassandra with a supported client.    
@@ -99,18 +99,20 @@ Follow the process described in [Dataflow SME kit](https://extend.castsoftware.c
 As for any analysis, the following checks must be performed in order to ensure correct results:       
 * Check the logs described below:     
 **SecurityAnalyzer.log**     
-1) Check that the 4 custom blackbox named **`Cassandra.1.0.0`** (version will vary) has been loaded correctly as follow:              
+1) Check that the 4 custom blackbox named **`sqli.sani.JEE.Datastax_1.0.0`**, **`sendCredentials.JEE.Datastax_1.0.0`**, **`sqli.JEE.Datastax_1.0.0`** and **`sqli.NET.CassandraCSharpDriver_1.0.0`** (version will vary) has been loaded correctly as follow:              
 
-TO BE REPLACED with Security Analyzer log with Cassandra extension.     
-
-2019-06-13 00:44:13,500 INFO  CastIL.Application AddBlackbox Adding blackbox C:\ProgramData\CAST\CAST\Extensions\com.castsoftware.uc.jms.blackboxes\configuration\blackboxes\JEE.JMS.blackbox.xml     
-2019-06-13 00:44:13,505 INFO  CastIL.Blackboxes.BlackBoxHelper **Validate Validating JEE.JMS_2.1.0**     
-2019-06-13 00:44:13,674 WARN  CastIL.Blackboxes.BlackboxTranslator InstallMethod A method overrides that existing method: [cast#lib]Network.read()     
-[cast#lib]Network.read()     
-[cast#lib]Network.read()     
-[cast#lib]Network.read()     
+2022-02-19 03:48:47,960 [1] INFO  Load custom blackbox files
+2022-02-19 03:48:47,960 [1] INFO  Load blackbox files in active extension folders
+2022-02-19 03:48:47,990 [1] INFO  Adding blackbox C:/CARL/carl_windows_2.0.0.20220103/extensions/com.castsoftware.cassandra.labs.blackboxing.1.0.0\configuration\blackboxes\sendcredentials.JEE.Datastax.blackbox.xml
+2022-02-19 03:48:47,995 [1] INFO  Validating sendCredentials.JEE.Datastax_1.0.0
+2022-02-19 03:48:48,010 [1] INFO  Adding blackbox C:/CARL/carl_windows_2.0.0.20220103/extensions/com.castsoftware.cassandra.labs.blackboxing.1.0.0\configuration\blackboxes\sqli.JEE.Datastax.blackbox.xml
+2022-02-19 03:48:48,015 [1] INFO  Validating sqli.JEE.Datastax_1.0.0
+2022-02-19 03:48:48,017 [1] INFO  Adding blackbox C:/CARL/carl_windows_2.0.0.20220103/extensions/com.castsoftware.cassandra.labs.blackboxing.1.0.0\configuration\blackboxes\sqli.NET.CassandraCSharpDriver.blackbox.xml
+2022-02-19 03:48:48,023 [1] INFO  Validating sqli.NET.CassandraCSharpDriver_1.0.0    
 ...    
-  
+
+Please note that the sanitization blackbox 7742 will be loaded only for the corresponding searches -SQL injection --> NoSQL injection )
+
 
 <a name="expect"></a>
 # What results can you expect?

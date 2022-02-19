@@ -30,13 +30,21 @@ This extension provides a set of blackbox files defining additional `target meth
 How can one notice such a configuration is required ?     
 * When the architecture review revealed that the application interacts with Apache Cassandra with a supported client.    
 * When some of these client methods are listed in the SecurityAnalyzer.log after the message :    
-**`2019-06-12 23:05:34,945 INFO  SecurityAnalyzer.BlackboxDynamic BlackboxInputsAndTargets Method without neither implementation nor definition:`**      
+**`2022-01-10 04:07:00,181 [1] INFO  Method without neither implementation nor definition for the current flaw search:`**      
 ...    
-[javax.jms-api-2.0.1]javax.jms.Message.getJMSTimestamp()    
-[javax.jms-api-2.0.1]javax.jms.QueueBrowser.getEnumeration()     
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.Session.prepare(ref [java40]java.lang.String)
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.Session.execute(ref [cassandra-driver-core-3.4.0]com.datastax.driver.core.Statement)
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.Session.execute(ref [cassandra-driver-core-3.4.0]com.datastax.driver.core.Statement)
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.Session.close()
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.BatchStatement.+ctor()
+[cassandra-driver-core-3.4.0]com.datastax.driver.core.BatchStatement.add(ref [cassandra-driver-core-3.4.0]com.datastax.driver.core.Statement)
+...
 
-
-This means these methods are called but they are not defined.      
+This means these methods are called by your application.    
+Indeed some of them need a semantic definition:  
+`NoSql.write` for methods reading or writing to the Cassendra database
+`Sanitiztion (mode=clear)` for methods performing SQL parameter binding to the Cassendra database
+`Network.sendCredential` for methods using a Username or Password as parameter.       
 
 **List of supported libraries and classes** (partial support) for the last release :    
 
@@ -111,14 +119,15 @@ As for any analysis, the following checks must be performed in order to ensure c
 2022-02-19 03:48:48,023 [1] INFO  Validating sqli.NET.CassandraCSharpDriver_1.0.0    
 ...    
 
-Please note that the sanitization blackbox 7742 will be loaded only for the corresponding searches -SQL injection --> NoSQL injection )
+Please note that the sanitization blackbox( file prefixed by `8418`) will be loaded only for the corresponding flaw search : `NoSQL injection`, so right before the following banner :   
+!!!Process flaw 23 of 30: Avoid NoSQL injection & Avoid NoSQL injection through API requests (target=Nosql.write)   
 
 
 <a name="expect"></a>
 # What results can you expect?
 
 Dataflow analysis will be enabled correctly for JEE and .Net applications using Datastax clients to interact with Apache Cassandra.   
-As a consequence, you may get flaws found in the SecurityAnalyzer log, and violations displayed in the Dashboard, as follow:     
+As a consequence, you may get flaws found in the SecurityAnalyzer log for `Avoid NoSQL injection & Avoid NoSQL injection through API requests`, and violations displayed in the Dashboard, as follow:     
 
 TOBE :  add a screen-shot of Dashboard   
 
@@ -126,7 +135,9 @@ TOBE :  add a screen-shot of Dashboard
 <a name="rules"></a>
 ## List of quality rules
 
-none defined, but the set of NoSQL injection rules will be further **enabled** thanks to this extension.   
+none defined, but the set of NoSQL injection rules will be further **enabled** thanks to this extension:   
+8418 - Avoid NoSQL injection   
+8514 - Avoid NoSQL injection through API requests   
 
 
 <a name="KnownIssues"></a>
@@ -137,14 +148,15 @@ none defined, but the set of NoSQL injection rules will be further **enabled** t
 <a name="Limitations"></a>
 # Limitations and potential enhancements
 
-- define more methods, from current drivers as well as other client APIs   
+- Extend the coverage: define more methods, from current drivers as well as other client APIs   
+
 
 <a name="RNs"></a>
 ## Release Notes
 
 ## Version 1.0.0 Release Notes
 * Initial publication
-* Define target methods for DataStax Java Driver for Apache Cassandra and for CassandraCSharpDriver for .Net.    
+* Define target methods for `DataStax Java Driver for Apache Cassandra` and for `CassandraCSharpDriver for .Net`.    
    
 
 

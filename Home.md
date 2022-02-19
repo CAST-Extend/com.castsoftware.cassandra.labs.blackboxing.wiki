@@ -25,7 +25,7 @@ This extension provides a set of blackbox files defining additional `target meth
 
 <a name="situation"></a>
 # In what situation should you install this extension?    
-* When your JEE or .Net application interacts with Apache Cassendra, and you want to enable User input check Data flow analyzer with accurate results regarding NoSQL database.    
+* When your JEE or .Net application interacts with Apache Cassendra, and you want to enable User input check Data flow analyzer with accurate results regarding NoSQL injection QRs.    
 
 How can one notice such a configuration is required ?     
 * When the architecture review revealed that the application interacts with Apache Cassandra with a supported client.    
@@ -44,7 +44,7 @@ This means these methods are called but they are not defined.
 | -------------------------|:----------------------------------------- |:------------------------ |
 | DataStax Java Driver for Apache Cassandra | Session                  | not yet                  |
 | DataStax Java Driver for Apache Cassandra | BoundStatement           | not yet                  |
-| DataStax Java Driver for Apache Cassandra | SessionBuilder and subclasses | not yet                  |
+| DataStax Java Driver for Apache Cassandra | SessionBuilder and subclasses | not yet             |
 | CassandraCSharpDriver for .Net            | CqlCommand               | not yet                  |
 | CassandraCSharpDriver for .Net            | Session                  | not yet                  |
 
@@ -52,9 +52,10 @@ This means these methods are called but they are not defined.
 
 | Library name             | class package name                        | status                  |
 | -------------------------|:----------------------------------------- |:----------------------- |
-| Spring Data for Apache Cassandra| CassandraTemplate + CassandraOperations        | Not yet defined |         
-| Other java clients | TBD        | Not yet defined |       
-| Other .Net clients | TBD        | Not yet defined |    
+| Spring Data for Apache Cassandra| CassandraTemplate + CassandraOperations | Not yet defined |  
+| Cassandra Thrift API      | org.apache.cassandra.thrift               | Not yet defined |    
+| Other java clients        | TBD                                       | Not yet defined |       
+| Other .Net clients        | TBD                                       | Not yet defined |    
 
 and more to come as soon as reported by observation in the field and systematic researches
 
@@ -98,9 +99,9 @@ Follow the process described in [Dataflow SME kit](https://extend.castsoftware.c
 As for any analysis, the following checks must be performed in order to ensure correct results:       
 * Check the logs described below:     
 **SecurityAnalyzer.log**     
-1) Check that the custom blackbox named **`JEE.JMS_2.1.0`** (version will vary) has been loaded correctly as follow:              
+1) Check that the 4 custom blackbox named **`Cassandra.1.0.0`** (version will vary) has been loaded correctly as follow:              
 
-TO BE REPLACED with cassandra log  
+TO BE REPLACED with Security Analyzer log with Cassandra extension.     
 
 2019-06-13 00:44:13,500 INFO  CastIL.Application AddBlackbox Adding blackbox C:\ProgramData\CAST\CAST\Extensions\com.castsoftware.uc.jms.blackboxes\configuration\blackboxes\JEE.JMS.blackbox.xml     
 2019-06-13 00:44:13,505 INFO  CastIL.Blackboxes.BlackBoxHelper **Validate Validating JEE.JMS_2.1.0**     
@@ -109,19 +110,7 @@ TO BE REPLACED with cassandra log
 [cast#lib]Network.read()     
 [cast#lib]Network.read()     
 ...    
-
-
-2) Check that the method `Receive()` is listed in the source methods     :    
-2019-06-13 00:44:14,113 INFO  SecurityAnalyzer.TaintedInputAnalyzer .ctor Start search of flaw sources    
-2019-06-13 00:44:14,113 INFO  SecurityAnalyzer.Utils FindInputs Start search of flaw sources    
-2019-06-13 00:44:14,115 INFO  CastIL.EntryPointFinder FindInputs Starting search of inputs for [cast#lib]Network.read()    
-2019-06-13 00:44:14,357 INFO  CastIL.EntryPointFinder FindInputs Inputs:     
- [cast#lib]Network.read() (373)    
-... (approx. 350 predefined methods listed)    
- [System.Web]System.Web.UI.ITextControl.get_Text() (0)                    -- end of input predefined methods     
-
- **[JEE.JMS_2.2.0]com.ibm.mq.jms.MQMessageConsumer.receive() (1)**            -- custom definition for receive() is taken into account. The number (1) indicate the number of calls to this methods in application source code.    
-...    
+  
 
 <a name="expect"></a>
 # What results can you expect?
@@ -153,7 +142,7 @@ none defined, but the set of NoSQL injection rules will be further **enabled** t
 
 ## Version 1.0.0 Release Notes
 * Initial publication
-* Define ddd as input method 
+* Define target methods for DataStax Java Driver for Apache Cassandra and for CassandraCSharpDriver for .Net.    
    
 
 

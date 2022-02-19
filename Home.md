@@ -41,10 +41,10 @@ How can one notice such a configuration is required ?
 ...
 
 This means these methods are called by your application.    
-Indeed some of them need a semantic definition:  
-`NoSql.write` for methods reading or writing to the Cassendra database
-`Sanitiztion (mode=clear)` for methods performing SQL parameter binding to the Cassendra database
-`Network.sendCredential` for methods using a Username or Password as parameter.       
+Indeed some of them need a semantic definition:    
+* `NoSql.write` for methods reading or writing to the Cassendra database    
+* `Sanitization (mode="clear")` for methods performing SQL parameter binding to the Cassandra database    
+* `Network.sendCredential` for methods using a Username or a Password as parameter.        
 
 **List of supported libraries and classes** (partial support) for the last release :    
 

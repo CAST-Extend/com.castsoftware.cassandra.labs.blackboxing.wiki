@@ -139,6 +139,8 @@ none defined, but the set of NoSQL injection rules will be further **enabled** t
 8418 - Avoid NoSQL injection   
 8514 - Avoid NoSQL injection through API requests   
 
+Also the hard-coded credentials rule will be further **enabled** thanks to this extension:   
+8222 - Avoid hard-coded credentials
 
 <a name="KnownIssues"></a>
 # Known issues
@@ -156,7 +158,8 @@ none defined, but the set of NoSQL injection rules will be further **enabled** t
 
 ## Version 1.0.0 Release Notes
 * Initial publication
-* Define target methods for `DataStax Java Driver for Apache Cassandra` and for `CassandraCSharpDriver for .Net`.    
+* Define NoSQLi target methods for `DataStax Java Driver for Apache Cassandra` and for `CassandraCSharpDriver for .Net`.    
+* Define sendCredential target methods for `DataStax Java Driver for Apache Cassandra`
    
 
 
